@@ -8,3 +8,15 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local secrets & persistent data
+.dev.vars
+data/
+*.local.json
+
+# Workers artifacts
+.wrangler/
+node_modules/
+.pytest_cache/
+
+.pw-browsers/

@@ -1,16 +1,31 @@
 [project]
 name = "news-bot"
 version = "0.1.0"
-description = "Add your description here"
+description = "Personal Telegram bot that notifies about Ministero della Salute food-safety alerts. Deployed on Cloudflare Workers + Browser Run."
 readme = "README.md"
 authors = [
     { name = "Lorenzo Borelli", email = "lorenzo.borelli27@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+  "beautifulsoup4>=4.12",
+  "defusedxml>=0.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.24",
+  "playwright>=1.44",
+  "vcrpy>=6",
+  "aiohttp>=3.10",
+]
 
 [project.scripts]
-news-bot = "news_bot:main"
+news-bot = "news_bot.entry.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]

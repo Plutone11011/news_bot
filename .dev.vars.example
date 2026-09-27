@@ -1,0 +1,13 @@
+# Copy this to .dev.vars (gitignored) and fill in real values for local `wrangler dev`.
+# Also set these in production via `wrangler secret put VARNAME` one by one.
+
+TELEGRAM_BOT_TOKEN=1234567890:ABCdefHIJklmNOPqrsTUVwxyz1234567890
+TELEGRAM_CHAT_ID=123456789
+RUN_SECRET=please-change-this-to-a-long-random-string
+
+# Optional overrides (values below match wrangler.toml defaults):
+FIRST_RUN_BEHAVIOR=seed_all
+FETCH_SINCE_DAYS=1
+MAX_IMAGES_PER_ITEM=3
+KV_BINDING=NEWS_BOT_KV
+BROWSER_BINDING=BROWSER

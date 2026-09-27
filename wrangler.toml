@@ -1,0 +1,24 @@
+name = "news-bot"
+main = "src/news_bot/entry/cf_worker.py"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["python_workers_async", "browsers"]
+usage_model = "bundled"
+
+[vars]
+ENVIRONMENT = "production"
+FIRST_RUN_BEHAVIOR = "seed_all"
+FETCH_SINCE_DAYS = "1"
+MAX_IMAGES_PER_ITEM = "3"
+KV_BINDING = "NEWS_BOT_KV"
+BROWSER_BINDING = "BROWSER"
+
+[[browser]]
+binding = "BROWSER"
+
+[[kv_namespaces]]
+binding = "NEWS_BOT_KV"
+id = "<run: wrangler kv namespace create NEWS_BOT_KV, then paste production ID here>"
+preview_id = "<run: wrangler kv namespace create NEWS_BOT_KV --preview, then paste preview ID here>"
+
+[triggers]
+crons = ["0 7,13,19 * * *"]
