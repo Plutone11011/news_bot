@@ -46,7 +46,7 @@ def render_header(d: Digest) -> str:
     lines = [f"📊 <b>AI leaderboards</b> — {esc(day)}"]
 
     if not d.has_baseline:
-        lines.append("First snapshot: rank changes start appearing from tomorrow.")
+        lines.append("First snapshot: rank changes start appearing from the next digest.")
     else:
         if d.new_models:
             lines.append("")

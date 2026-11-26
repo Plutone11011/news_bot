@@ -9,6 +9,7 @@ ARTIFICIAL_ANALYSIS_KEY=aa_xxxxxxxxxxxxxxxxxxxxxxxx
 # Optional overrides (values below match wrangler.toml defaults):
 ENABLED_SOURCES=artificial_analysis
 AA_TOP_N=5
+AA_EVERY_DAYS=5
 KV_BINDING=NEWS_BOT_KV
 # CLI only: where the local JSON store lives (default ./data/kv.json)
 # KV_LOCAL_PATH=data/kv.json

@@ -1,4 +1,4 @@
-"""Artificial Analysis (https://artificialanalysis.ai) daily leaderboard digest."""
+"""Artificial Analysis (https://artificialanalysis.ai) periodic leaderboard digest."""
 from __future__ import annotations
 
 import logging
@@ -23,11 +23,11 @@ log = logging.getLogger(__name__)
 
 class ArtificialAnalysisSource(Source):
     source_id = "artificial_analysis"
-    once_per_day = True
 
-    def __init__(self, api_key: str, top_n: int = 5) -> None:
+    def __init__(self, api_key: str, top_n: int = 5, every_days: int = 5) -> None:
         self.api_key = api_key
         self.top_n = top_n
+        self.min_interval_days = max(1, every_days)
 
     async def run(self, ctx: SourceContext, prev_state: dict[str, Any] | None) -> SourceResult:
         client = AAClient(ctx.http, self.api_key)

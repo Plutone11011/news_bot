@@ -8,7 +8,7 @@ from conftest import FakeHttp
 
 class Digesty(Source):
     source_id = "digesty"
-    once_per_day = True
+    min_interval_days = 1
 
     def __init__(self):
         self.prev_seen = []
@@ -51,6 +51,33 @@ async def test_state_committed_and_once_per_day(cfg):
     assert s3.posts_sent == 2
     assert src.prev_seen[-1] == {"n": 1}
     assert await store.get_json(state_key("digesty")) == {"n": 2}
+
+
+async def test_min_interval_days_spacing(cfg):
+    from datetime import datetime, timedelta, timezone
+
+    http, store, src = FakeHttp(), KVStore.in_memory(), Digesty()
+    src.min_interval_days = 5
+    day0 = datetime(2026, 11, 26, 7, tzinfo=timezone.utc)
+    sent = []
+    for d in range(11):
+        s = await _run(cfg, [src], store, http, now=day0 + timedelta(days=d))
+        if s.posts_sent:
+            sent.append(d)
+    assert sent == [0, 5, 10]
+
+
+async def test_failed_delivery_retries_next_tick(cfg):
+    from datetime import datetime, timedelta, timezone
+
+    http, store, src = FakeHttp(), KVStore.in_memory(), Digesty()
+    src.min_interval_days = 5
+    day0 = datetime(2026, 11, 26, 7, tzinfo=timezone.utc)
+    http.telegram_fail = True
+    assert (await _run(cfg, [src], store, http, now=day0)).errors
+    http.telegram_fail = False
+    s = await _run(cfg, [src], store, http, now=day0 + timedelta(days=1))
+    assert s.posts_sent == 2
 
 
 async def test_state_not_committed_when_send_fails(cfg):

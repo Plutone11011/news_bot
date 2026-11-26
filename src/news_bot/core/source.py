@@ -51,8 +51,9 @@ class Source(ABC):
     needs (API key, feed URL, …). :mod:`news_bot.sources.registry` wires them."""
 
     source_id: str
-    # True → at most one delivery per local calendar day (digest-style sources).
-    once_per_day: bool = False
+    # Digest-style sources: minimum days between deliveries (1 = once a day,
+    # 0 = every run). The cron can tick daily; the pipeline enforces the spacing.
+    min_interval_days: int = 0
 
     @abstractmethod
     async def run(self, ctx: SourceContext, prev_state: dict[str, Any] | None) -> SourceResult:

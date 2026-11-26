@@ -12,6 +12,7 @@ class Config:
     enabled_sources: tuple[str, ...] = ("artificial_analysis",)
     aa_api_key: str | None = None
     aa_top_n: int = 5
+    aa_every_days: int = 5
     kv_binding: str = "NEWS_BOT_KV"
     kv_local_path: str | None = None
     environment: str = "production"
@@ -66,6 +67,7 @@ def load_config(env: object | None = None) -> Config:
         enabled_sources=_as_list(env, "ENABLED_SOURCES", ("artificial_analysis",)),
         aa_api_key=_env_get(env, "ARTIFICIAL_ANALYSIS_KEY", None) or None,
         aa_top_n=_as_int(env, "AA_TOP_N", 5),
+        aa_every_days=_as_int(env, "AA_EVERY_DAYS", 5),
         kv_binding=_env_get(env, "KV_BINDING", "NEWS_BOT_KV") or "NEWS_BOT_KV",
         kv_local_path=_env_get(env, "KV_LOCAL_PATH", None),
         environment=_env_get(env, "ENVIRONMENT", "production") or "production",

@@ -1,5 +1,6 @@
 name = "news-bot"
-main = "src/news_bot/entry/cf_worker.py"
+# Entry sits at src/ so the whole `news_bot` package is uploaded and importable.
+main = "src/worker.py"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["python_workers"]
 
@@ -7,13 +8,34 @@ compatibility_flags = ["python_workers"]
 ENVIRONMENT = "production"
 ENABLED_SOURCES = "artificial_analysis"
 AA_TOP_N = "5"
+AA_EVERY_DAYS = "5"
 KV_BINDING = "NEWS_BOT_KV"
 
 [[kv_namespaces]]
 binding = "NEWS_BOT_KV"
-id = "<run: wrangler kv namespace create NEWS_BOT_KV, then paste production ID here>"
-preview_id = "<run: wrangler kv namespace create NEWS_BOT_KV --preview, then paste preview ID here>"
+id = "afd95c7ee694417d9df79d1820170fff"
+preview_id = "4ac24700d2934748a52967d10150094b"
 
-# Daily digest at 06:00 UTC (07:00 / 08:00 Europe/Rome).
+# Ticks daily at 06:00 UTC (07:00 / 08:00 Europe/Rome). Each source decides
+# whether it's due (AA: every AA_EVERY_DAYS days); non-due ticks are one KV read.
 [triggers]
 crons = ["0 6 * * *"]
+
+[observability]
+enabled = false
+head_sampling_rate = 1
+redact_query_string = false
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1
+persist = true
+
+[observability.issues]
+enabled = true

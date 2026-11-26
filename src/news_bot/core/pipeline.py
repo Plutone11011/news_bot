@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING, Callable
 
 from news_bot.core.source import Source, SourceContext, local_now
@@ -45,25 +45,34 @@ async def run_sources(
     force: bool = False,
     dry_run: bool = False,
     printer: Callable[[str], None] = print,
+    now: datetime | None = None,
 ) -> RunSummary:
     """For each source: run → send posts → commit state.
 
     * Errors are isolated per source.
     * State is committed only if *every* post was delivered.
-    * ``once_per_day`` sources are skipped if already delivered today (unless ``force``).
+    * Sources with ``min_interval_days`` are skipped until that many days have
+      passed since their last successful delivery (unless ``force``). A failed
+      delivery doesn't count, so the next cron tick retries.
     * ``dry_run`` prints posts and touches neither Telegram nor the store.
     """
     summary = RunSummary()
-    ctx = SourceContext(cfg=cfg, http=http, store=store, now=local_now(cfg.timezone))
+    ctx = SourceContext(cfg=cfg, http=http, store=store, now=now or local_now(cfg.timezone))
     today = ctx.today.isoformat()
 
     for source in sources:
         sid = source.source_id
         try:
-            if source.once_per_day and not force and not dry_run:
-                if await store.get(last_sent_key(sid)) == today:
-                    summary.skipped.append(f"{sid}: already delivered today")
-                    continue
+            if source.min_interval_days > 0 and not force and not dry_run:
+                last = await store.get(last_sent_key(sid))
+                if last:
+                    elapsed = (ctx.today - date.fromisoformat(last)).days
+                    if elapsed < source.min_interval_days:
+                        summary.skipped.append(
+                            f"{sid}: last delivered {last}, next in "
+                            f"{source.min_interval_days - elapsed} day(s)"
+                        )
+                        continue
 
             prev = await store.get_json(state_key(sid))
             result = await source.run(ctx, prev if isinstance(prev, dict) else None)
@@ -89,7 +98,7 @@ async def run_sources(
             if delivered_all:
                 if result.new_state is not None:
                     await store.put_json(state_key(sid), result.new_state)
-                if source.once_per_day:
+                if source.min_interval_days > 0:
                     await store.put(last_sent_key(sid), today)
         except Exception as exc:  # noqa: BLE001
             log.exception("source %s failed", sid)

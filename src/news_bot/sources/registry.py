@@ -14,7 +14,7 @@ def build_sources(cfg: Config, only: str | None = None) -> list[Source]:
 
             if not cfg.aa_api_key:
                 raise RuntimeError("artificial_analysis enabled but ARTIFICIAL_ANALYSIS_KEY is missing")
-            sources.append(ArtificialAnalysisSource(cfg.aa_api_key, cfg.aa_top_n))
+            sources.append(ArtificialAnalysisSource(cfg.aa_api_key, cfg.aa_top_n, cfg.aa_every_days))
         else:
             raise RuntimeError(f"Unknown source in ENABLED_SOURCES: {sid!r}")
     return sources

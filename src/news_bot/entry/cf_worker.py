@@ -1,6 +1,6 @@
 """Cloudflare Workers Python entry point.
 
-Referenced as ``main = "src/news_bot/entry/cf_worker.py"`` in ``wrangler.toml``.
+Re-exported by ``src/worker.py`` (the ``main`` in ``wrangler.toml``).
 Exports ``on_fetch`` (HTTP) and ``on_scheduled`` (cron).
 """
 from __future__ import annotations

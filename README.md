@@ -3,7 +3,7 @@
 Personal Telegram hub for AI news, running on Cloudflare Python Workers (daily cron + KV).
 
 **Sources**
-- `artificial_analysis`: daily top-5 digest of the [Artificial Analysis](https://artificialanalysis.ai) leaderboards (LLM Intelligence Index plus domain leaders, image, video, speech, music) with rank arrows against the previous digest. It uses the free Data API, about 15 of the 100 daily requests. Pro-only boards (Decision Index, Coding Agents, Open weights by size) switch on automatically when the key's tier is Pro.
+- `artificial_analysis`: top-5 digest every `AA_EVERY_DAYS` days (default 5) of the [Artificial Analysis](https://artificialanalysis.ai) leaderboards (LLM Intelligence Index plus domain leaders, image, video, speech, music) with rank arrows against the previous digest. It uses the free Data API, about 15 of the 100 daily requests. Pro-only boards (Decision Index, Coding Agents, Open weights by size) switch on automatically when the key's tier is Pro.
 
 ## Layout
 ```
