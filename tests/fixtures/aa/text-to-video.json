@@ -1,0 +1,93 @@
+{
+ "tier": "free",
+ "data": [
+  {
+   "id": "af7808f7-e0bf-4832-9e2e-65c036899b95",
+   "name": "HeyGen Video 1",
+   "slug": "heygen-video-1",
+   "model_creator": {
+    "id": "42a993bf-a299-4dfa-add5-a90343098244",
+    "name": "HeyGen"
+   },
+   "elo": 1147,
+   "ci_95": 14
+  },
+  {
+   "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
+   "name": "MAGI-2",
+   "slug": "magi-2",
+   "model_creator": {
+    "id": "319e519d-a916-49f0-8708-ce0b54073a3c",
+    "name": "Sand.ai"
+   },
+   "elo": 1144,
+   "ci_95": 15
+  },
+  {
+   "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
+   "name": "Hyperflow H3",
+   "slug": "hyperflow-h3",
+   "model_creator": {
+    "id": "8fd60081-cd8e-4838-bd7c-01f705ed7f7e",
+    "name": "Video Rebirth"
+   },
+   "elo": 1141,
+   "ci_95": 14
+  },
+  {
+   "id": "48635dd3-c2f3-400e-b739-49a29c61c0ad",
+   "name": "Utopai X",
+   "slug": "utopai-x",
+   "model_creator": {
+    "id": "a38daf25-05f7-417a-9d4f-2ebfbab51ae5",
+    "name": "Utopai Studios"
+   },
+   "elo": 1141,
+   "ci_95": 15
+  },
+  {
+   "id": "ceee978e-c560-4ba9-9405-f7d390a47709",
+   "name": "Wan 3.0",
+   "slug": "wan-3-0",
+   "model_creator": {
+    "id": "d874d370-74d3-4fa0-ba00-5272f92f946b",
+    "name": "Alibaba"
+   },
+   "elo": 1138,
+   "ci_95": 14
+  },
+  {
+   "id": "a7f0b4bb-703a-4563-a318-c6644415cae9",
+   "name": "FLUX 3 Max",
+   "slug": "flux-3-max",
+   "model_creator": {
+    "id": "d3f67dc4-ba4d-4103-ba79-ee321ca99b40",
+    "name": "Fal"
+   },
+   "elo": 1137,
+   "ci_95": 15
+  },
+  {
+   "id": "f1da1147-517d-431a-8d98-886d71546d66",
+   "name": "MiniMax H3 Max",
+   "slug": "minimax-h3-max-oct",
+   "model_creator": {
+    "id": "d3f67dc4-ba4d-4103-ba79-ee321ca99b40",
+    "name": "Fal"
+   },
+   "elo": 1137,
+   "ci_95": 15
+  },
+  {
+   "id": "da987d84-718f-4ac2-a278-518595967b42",
+   "name": "MiniMax H3 (768p)",
+   "slug": "minimax-h3-768p",
+   "model_creator": {
+    "id": "a31a9071-6144-4dbb-92dc-2e02d653ecea",
+    "name": "MiniMax"
+   },
+   "elo": 1126,
+   "ci_95": 14
+  }
+ ]
+}

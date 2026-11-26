@@ -2,36 +2,27 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
-from collections.abc import Mapping
-from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from news_bot.sources.base import NewsItem
-from news_bot.utils.dates import parse_italian_date
-
 KEY_SEEN_PREFIX = "seen"
-KEY_STATE_INIT = "state:initialized"
 KEY_STATE_LAST_RUN = "state:last_run"
-SEEN_TTL_SECONDS = 365 * 24 * 60 * 60  # 1 year
+SEEN_TTL_DAYS = 365
 
 
-# ----------------------------------------------------------------------
-# Workers KV backend (production + wrangler dev)
-# ----------------------------------------------------------------------
 class KVStore:
-    """Workers KV backend, with Local JSON fallback for CLI mode.
+    """Key/value store: Workers KV in production, JSON file or memory locally.
 
-    Usage (Workers):  ``KVStore(getattr(env, cfg.kv_binding))``
-    Usage (CLI/tests): ``KVStore.from_local_path("./data/kv.json")``
+    Usage (Workers):  ``KVStore.from_workers(env, cfg.kv_binding)``
+    Usage (CLI):      ``KVStore.from_local_path("./data/kv.json")``
+    Usage (tests):    ``KVStore.in_memory()``
     """
 
     def __init__(self, binding: Any, *, local_path: str | Path | None = None) -> None:
         self._binding = binding
         self._local: Path | None = Path(local_path) if local_path else None
-        self._mem: dict[str, str] | None = None
+        self._mem: dict[str, Any] | None = None
         self._lock = asyncio.Lock()
         if local_path is not None:
             self._load_local()
@@ -49,7 +40,6 @@ class KVStore:
 
     @classmethod
     def in_memory(cls) -> "KVStore":
-        """Used by FakeKVSeenStore tests."""
         store = cls(binding=None, local_path=None)
         store._mem = {}
         return store
@@ -68,32 +58,24 @@ class KVStore:
     async def _flush_local(self) -> None:
         if self._local is None:
             return
-        async with self._lock:
-            p = Path(self._local)
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(json.dumps(self._mem or {}), encoding="utf-8")
+        self._local.parent.mkdir(parents=True, exist_ok=True)
+        self._local.write_text(json.dumps(self._mem or {}, indent=1), encoding="utf-8")
 
-    async def _get(self, key: str) -> str | None:
+    async def get(self, key: str) -> str | None:
         if self._mem is not None:
             async with self._lock:
-                # TTL in local mode: drop expired entries on read
                 entry = self._mem.get(key)
                 if isinstance(entry, dict):
                     exp = entry.get("expires_at")
-                    if exp is None:
-                        return entry.get("value")
-                    if datetime.now().timestamp() >= float(exp):
+                    if exp is not None and datetime.now().timestamp() >= float(exp):
                         self._mem.pop(key, None)
                         return None
                     return entry.get("value")
                 return entry
-        # Workers KV
-        try:
-            return await self._binding.get(key)
-        except Exception:
-            return None
+        val = await self._binding.get(key)
+        return None if val is None else str(val)
 
-    async def _put(self, key: str, value: str, ttl_seconds: int | None = None) -> None:
+    async def put(self, key: str, value: str, ttl_seconds: int | None = None) -> None:
         if self._mem is not None:
             async with self._lock:
                 if ttl_seconds is None:
@@ -101,75 +83,56 @@ class KVStore:
                 else:
                     exp = datetime.now().timestamp() + ttl_seconds
                     self._mem[key] = {"value": value, "expires_at": exp}
-            await self._flush_local()
+                await self._flush_local()
             return
-        try:
-            kwargs: dict[str, Any] = {}
-            if ttl_seconds is not None:
-                # Cloudflare Workers KV expirationTtl
-                kwargs["expirationTtl"] = int(ttl_seconds)
-            await self._binding.put(key, value, kwargs)
-        except TypeError:
+        if ttl_seconds is None:
             await self._binding.put(key, value)
+        else:
+            from js import Object  # type: ignore[attr-defined]
+            from pyodide.ffi import to_js  # type: ignore[import-not-found]
+
+            opts = to_js({"expirationTtl": max(60, int(ttl_seconds))},
+                         dict_converter=Object.fromEntries)
+            await self._binding.put(key, value, opts)
+
+    async def get_json(self, key: str) -> Any:
+        raw = await self.get(key)
+        if raw is None:
+            return None
+        try:
+            return json.loads(raw)
+        except (TypeError, ValueError):
+            return None
+
+    async def put_json(self, key: str, obj: Any, ttl_seconds: int | None = None) -> None:
+        await self.put(key, json.dumps(obj, ensure_ascii=False), ttl_seconds)
 
     # ------------------------------------------------------------------
-    # SeenStore protocol
+    # Dedup for feed-type sources
     # ------------------------------------------------------------------
     @staticmethod
-    def _seen_key_id(source_id: str, item_id: str) -> str:
-        return f"{KEY_SEEN_PREFIX}:{source_id}:{item_id}"
+    def _seen_key(source_id: str, key: str) -> str:
+        return f"{KEY_SEEN_PREFIX}:{source_id}:{key}"
 
-    async def has_seen(self, item_id: str, source_id: str | None = None) -> bool:
-        src = source_id or "unknown"
-        return (await self._get(self._seen_key_id(src, item_id))) is not None
+    async def has_seen(self, source_id: str, key: str) -> bool:
+        return (await self.get(self._seen_key(source_id, key))) is not None
 
-    async def mark_seen(self, items: list[NewsItem], ttl_days: int = 365) -> None:
+    async def mark_seen(self, source_id: str, keys: list[str], ttl_days: int = SEEN_TTL_DAYS) -> None:
         ttl = max(60, ttl_days * 24 * 60 * 60)
-        for it in items:
-            await self._put(self._seen_key_id(it.source_id, it.id), "1", ttl)
+        for k in keys:
+            await self.put(self._seen_key(source_id, k), "1", ttl)
 
-    async def read_last_run_date(self) -> date | None:
-        raw = await self._get(KEY_STATE_LAST_RUN)
-        if raw is None:
-            return None
-        try:
-            obj = json.loads(raw) if isinstance(raw, str) else raw
-        except Exception:
-            return None
-        iso = obj.get("last_run_at") if isinstance(obj, Mapping) else None
-        if not isinstance(iso, str):
-            return None
-        # Try ISO first
-        d = parse_italian_date(iso)
-        if d is not None:
-            return d
-        try:
-            return datetime.fromisoformat(iso.replace("Z", "+00:00")).date()
-        except Exception:
-            return None
+    # ------------------------------------------------------------------
+    # Run bookkeeping (exposed on /health)
+    # ------------------------------------------------------------------
+    async def set_last_run(self, iso_ts: str, posts_sent: int, errors: list[str]) -> None:
+        await self.put_json(
+            KEY_STATE_LAST_RUN,
+            {"last_run_at": iso_ts, "posts_sent": posts_sent, "errors": errors},
+        )
 
-    async def set_last_run(self, iso_ts: str, new_items: int, errors: list[str]) -> None:
-        payload = {
-            "last_run_at": iso_ts,
-            "new_items": new_items,
-            "errors": errors,
-        }
-        await self._put(KEY_STATE_LAST_RUN, json.dumps(payload), None)
-
-    async def get_last_run(self) -> dict[str, object]:
-        raw = await self._get(KEY_STATE_LAST_RUN)
-        if raw is None:
-            return {"initialized": await self.has_been_initialized(), "last_run_at": None,
-                    "new_items": 0, "errors": []}
-        try:
-            obj = json.loads(raw) if isinstance(raw, str) else raw
-        except Exception:
-            obj = {"last_run_at": raw}
-        obj.setdefault("initialized", await self.has_been_initialized())
+    async def get_last_run(self) -> dict[str, Any]:
+        obj = await self.get_json(KEY_STATE_LAST_RUN)
+        if not isinstance(obj, dict):
+            return {"last_run_at": None, "posts_sent": 0, "errors": []}
         return obj
-
-    async def has_been_initialized(self) -> bool:
-        return (await self._get(KEY_STATE_INIT)) is not None
-
-    async def mark_initialized(self) -> None:
-        await self._put(KEY_STATE_INIT, "1", None)

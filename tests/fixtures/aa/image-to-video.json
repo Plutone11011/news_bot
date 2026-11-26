@@ -1,0 +1,93 @@
+{
+ "tier": "free",
+ "data": [
+  {
+   "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
+   "name": "MAGI-2",
+   "slug": "magi-2",
+   "model_creator": {
+    "id": "319e519d-a916-49f0-8708-ce0b54073a3c",
+    "name": "Sand.ai"
+   },
+   "elo": 1153,
+   "ci_95": 14
+  },
+  {
+   "id": "48635dd3-c2f3-400e-b739-49a29c61c0ad",
+   "name": "Utopai X",
+   "slug": "utopai-x",
+   "model_creator": {
+    "id": "a38daf25-05f7-417a-9d4f-2ebfbab51ae5",
+    "name": "Utopai Studios"
+   },
+   "elo": 1147,
+   "ci_95": 15
+  },
+  {
+   "id": "19004fef-bfc0-43c4-b9bb-a7a101e322a7",
+   "name": "Kling 4.0",
+   "slug": "kling-4-0",
+   "model_creator": {
+    "id": "62cc833b-f55a-4489-bcae-54806d4b04ff",
+    "name": "KlingAI"
+   },
+   "elo": 1132,
+   "ci_95": 16
+  },
+  {
+   "id": "57913d03-a959-4752-8027-8991612448ed",
+   "name": "Dreamina Seedance 2.5",
+   "slug": "seedance-2-5-1080p",
+   "model_creator": {
+    "id": "2354746c-4775-4a06-b64d-0ba4137785b8",
+    "name": "ByteDance Seed"
+   },
+   "elo": 1128,
+   "ci_95": 15
+  },
+  {
+   "id": "d55f3c1f-f2c8-4093-aeab-7d8816f6aae7",
+   "name": "Hyperflow H3",
+   "slug": "hyperflow-h3",
+   "model_creator": {
+    "id": "8fd60081-cd8e-4838-bd7c-01f705ed7f7e",
+    "name": "Video Rebirth"
+   },
+   "elo": 1125,
+   "ci_95": 15
+  },
+  {
+   "id": "f1da1147-517d-431a-8d98-886d71546d66",
+   "name": "MiniMax H3 Max",
+   "slug": "minimax-h3-max-oct",
+   "model_creator": {
+    "id": "d3f67dc4-ba4d-4103-ba79-ee321ca99b40",
+    "name": "Fal"
+   },
+   "elo": 1123,
+   "ci_95": 15
+  },
+  {
+   "id": "c66de5cb-2ff1-4554-bff4-f3d347f2f7fd",
+   "name": "Bach 1.0 Pro",
+   "slug": "bach-1-0-pro",
+   "model_creator": {
+    "id": "8fd60081-cd8e-4838-bd7c-01f705ed7f7e",
+    "name": "Video Rebirth"
+   },
+   "elo": 1123,
+   "ci_95": 15
+  },
+  {
+   "id": "e57f1c3d-a585-497f-84c6-818adea1abe9",
+   "name": "Boreal-H3",
+   "slug": "boreal-h3",
+   "model_creator": {
+    "id": "033e3219-6b49-43b4-a86f-b92a63e3ebb2",
+    "name": "Creatify"
+   },
+   "elo": 1117,
+   "ci_95": 17
+  }
+ ]
+}

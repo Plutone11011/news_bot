@@ -11,6 +11,7 @@ wheels/
 
 # Local secrets & persistent data
 .dev.vars
+.env
 data/
 *.local.json
 

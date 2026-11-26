@@ -2,7 +2,31 @@ from __future__ import annotations
 
 import json as _json
 import urllib.parse
+from dataclasses import dataclass, field
 from typing import Any
+
+
+@dataclass(frozen=True)
+class HttpResponse:
+    status: int
+    headers: dict[str, str] = field(default_factory=dict)  # lower-cased keys
+    body: bytes = b""
+
+    @property
+    def ok(self) -> bool:
+        return 200 <= self.status < 300
+
+    def json(self) -> Any:
+        return _json.loads(self.body)
+
+    def header(self, name: str, default: str | None = None) -> str | None:
+        return self.headers.get(name.lower(), default)
+
+
+class HttpError(RuntimeError):
+    def __init__(self, method: str, url: str, resp: HttpResponse) -> None:
+        super().__init__(f"HTTP {resp.status} for {method} {url}")
+        self.response = resp
 
 
 class HttpClient:
@@ -25,17 +49,30 @@ class HttpClient:
 
         session = aiohttp.ClientSession(
             timeout=aiohttp.ClientTimeout(total=timeout_s),
-            headers={"user-agent": "news-bot/0.1 (aiohttp)"},
+            headers={"user-agent": "news-bot/0.2 (aiohttp)"},
         )
-        return cls(backend=(_AiohttpBackend(session)))
+        return cls(backend=_AiohttpBackend(session))
 
     @classmethod
-    def from_workers_fetch(cls, env: object) -> "HttpClient":  # noqa: ARG002
+    def from_workers_fetch(cls, env: object | None = None) -> "HttpClient":  # noqa: ARG003
         return cls(backend=_WorkersFetchBackend())
 
     # ------------------------------------------------------------------
     # Public API
     # ------------------------------------------------------------------
+    async def arequest(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
+        body: bytes | None = None,
+    ) -> HttpResponse:
+        """Perform a request and return status/headers/body. Never raises on HTTP status."""
+        u = self._with_query(url, params)
+        return await self._backend.request(method.upper(), u, body, headers or {})
+
     async def aget_bytes(
         self,
         url: str,
@@ -43,8 +80,10 @@ class HttpClient:
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
     ) -> bytes:
-        u = self._with_query(url, params)
-        return await self._backend.get_bytes(u, headers or {})
+        resp = await self.arequest("GET", url, params=params, headers=headers)
+        if not resp.ok:
+            raise HttpError("GET", url, resp)
+        return resp.body
 
     async def aget_json(
         self,
@@ -53,8 +92,7 @@ class HttpClient:
         params: dict[str, Any] | None = None,
         headers: dict[str, str] | None = None,
     ) -> Any:
-        raw = await self.aget_bytes(url, params=params, headers=headers)
-        return _json.loads(raw)
+        return _json.loads(await self.aget_bytes(url, params=params, headers=headers))
 
     async def apost_json(
         self,
@@ -67,25 +105,10 @@ class HttpClient:
         if headers:
             h.update(headers)
         body = _json.dumps(payload).encode("utf-8")
-        raw = await self._backend.post_bytes(url, body, h)
-        return _json.loads(raw)
-
-    async def apost_multipart(
-        self,
-        url: str,
-        fields: dict[str, Any],
-        files: list[tuple[str, str, bytes | str, str]],
-        *,
-        headers: dict[str, str] | None = None,
-    ) -> Any:
-        from news_bot.utils.multipart import encode_multipart
-
-        body, content_type = encode_multipart(fields, files)
-        h = {"content-type": content_type}
-        if headers:
-            h.update(headers)
-        raw = await self._backend.post_bytes(url, body, h)
-        return _json.loads(raw)
+        resp = await self.arequest("POST", url, headers=h, body=body)
+        if not resp.ok:
+            raise HttpError("POST", url, resp)
+        return resp.json()
 
     async def close(self) -> None:
         try:
@@ -109,15 +132,13 @@ class _AiohttpBackend:
     def __init__(self, session: Any) -> None:
         self.s = session
 
-    async def get_bytes(self, url: str, headers: dict[str, str]) -> bytes:
-        async with self.s.get(url, headers=headers) as r:
-            r.raise_for_status()
-            return await r.read()
-
-    async def post_bytes(self, url: str, body: bytes, headers: dict[str, str]) -> bytes:
-        async with self.s.post(url, data=body, headers=headers) as r:
-            r.raise_for_status()
-            return await r.read()
+    async def request(
+        self, method: str, url: str, body: bytes | None, headers: dict[str, str]
+    ) -> HttpResponse:
+        async with self.s.request(method, url, data=body, headers=headers) as r:
+            data = await r.read()
+            hdrs = {k.lower(): v for k, v in r.headers.items()}
+            return HttpResponse(status=r.status, headers=hdrs, body=data)
 
     async def close(self) -> None:
         try:
@@ -127,28 +148,27 @@ class _AiohttpBackend:
 
 
 class _WorkersFetchBackend:
-    async def get_bytes(self, url: str, headers: dict[str, str]) -> bytes:
-        return await self._fetch("GET", url, None, headers)
-
-    async def post_bytes(self, url: str, body: bytes, headers: dict[str, str]) -> bytes:
-        return await self._fetch("POST", url, body, headers)
-
-    async def _fetch(
+    async def request(
         self, method: str, url: str, body: bytes | None, headers: dict[str, str]
-    ) -> bytes:
-        from js import fetch, Headers  # type: ignore[attr-defined]
+    ) -> HttpResponse:
+        from js import Headers, Object, fetch  # type: ignore[attr-defined]
+        from pyodide.ffi import to_js  # type: ignore[import-not-found]
 
         hdrs = Headers.new()
         for k, v in headers.items():
             hdrs.append(k, v)
         init: dict[str, Any] = {"method": method, "headers": hdrs}
         if body is not None:
-            init["body"] = body
-        resp = await fetch(url, init)
-        if not resp.ok:
-            raise RuntimeError(f"Workers fetch HTTP {resp.status} for {method} {url}")
+            init["body"] = to_js(body)
+        resp = await fetch(url, to_js(init, dict_converter=Object.fromEntries))
         buf = await resp.arrayBuffer()
-        return bytes(buf.to_py())
+        out_headers: dict[str, str] = {}
+        for pair in resp.headers.entries():
+            k, v = pair[0], pair[1]
+            out_headers[str(k).lower()] = str(v)
+        return HttpResponse(
+            status=int(resp.status), headers=out_headers, body=bytes(buf.to_py())
+        )
 
     async def close(self) -> None:
         return None

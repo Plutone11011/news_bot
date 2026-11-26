@@ -1,0 +1,93 @@
+{
+ "tier": "free",
+ "data": [
+  {
+   "id": "3fcc695a-8e84-463e-8bae-5344f6806853",
+   "name": "MAGI-2",
+   "slug": "magi-2",
+   "model_creator": {
+    "id": "319e519d-a916-49f0-8708-ce0b54073a3c",
+    "name": "Sand.ai"
+   },
+   "elo": 1163,
+   "ci_95": 14
+  },
+  {
+   "id": "57913d03-a959-4752-8027-8991612448ed",
+   "name": "Dreamina Seedance 2.5",
+   "slug": "seedance-2-5-1080p",
+   "model_creator": {
+    "id": "2354746c-4775-4a06-b64d-0ba4137785b8",
+    "name": "ByteDance Seed"
+   },
+   "elo": 1158,
+   "ci_95": 14
+  },
+  {
+   "id": "48635dd3-c2f3-400e-b739-49a29c61c0ad",
+   "name": "Utopai X",
+   "slug": "utopai-x",
+   "model_creator": {
+    "id": "a38daf25-05f7-417a-9d4f-2ebfbab51ae5",
+    "name": "Utopai Studios"
+   },
+   "elo": 1148,
+   "ci_95": 13
+  },
+  {
+   "id": "e57f1c3d-a585-497f-84c6-818adea1abe9",
+   "name": "Boreal-H3",
+   "slug": "boreal-h3",
+   "model_creator": {
+    "id": "033e3219-6b49-43b4-a86f-b92a63e3ebb2",
+    "name": "Creatify"
+   },
+   "elo": 1145,
+   "ci_95": 16
+  },
+  {
+   "id": "b8289cfd-3843-4d4c-a3fb-ec5ae5e752e0",
+   "name": "Dreamina Seedance 2.0",
+   "slug": "seedance-2-0-1080p",
+   "model_creator": {
+    "id": "2354746c-4775-4a06-b64d-0ba4137785b8",
+    "name": "ByteDance Seed"
+   },
+   "elo": 1140,
+   "ci_95": 13
+  },
+  {
+   "id": "19004fef-bfc0-43c4-b9bb-a7a101e322a7",
+   "name": "Kling 4.0",
+   "slug": "kling-4-0",
+   "model_creator": {
+    "id": "62cc833b-f55a-4489-bcae-54806d4b04ff",
+    "name": "KlingAI"
+   },
+   "elo": 1139,
+   "ci_95": 16
+  },
+  {
+   "id": "da987d84-718f-4ac2-a278-518595967b42",
+   "name": "MiniMax H3 (768p)",
+   "slug": "minimax-h3-768p",
+   "model_creator": {
+    "id": "a31a9071-6144-4dbb-92dc-2e02d653ecea",
+    "name": "MiniMax"
+   },
+   "elo": 1135,
+   "ci_95": 13
+  },
+  {
+   "id": "d1af56ed-8b8d-4bb1-8877-f6b0f14323ce",
+   "name": "Dreamina Seedance 2.5 Flash (720p)",
+   "slug": "seedance-2-5-flash",
+   "model_creator": {
+    "id": "2354746c-4775-4a06-b64d-0ba4137785b8",
+    "name": "ByteDance Seed"
+   },
+   "elo": 1135,
+   "ci_95": 16
+  }
+ ]
+}

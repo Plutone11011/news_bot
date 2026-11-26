@@ -1,0 +1,77 @@
+{
+ "tier": "free",
+ "data": [
+  {
+   "id": "865b890e-c487-4e78-a404-d1af7d7ee910",
+   "name": "GPT-4o Mini Transcribe, OpenAI",
+   "model_creator": {
+    "id": "e67e56e3-15cd-43db-b679-da4660a69f41",
+    "name": "OpenAI"
+   },
+   "aa_wer_index": 0.045
+  },
+  {
+   "id": "c7303d61-c95c-4ea0-91ac-8b7c9241ba5f",
+   "name": "Gemini 2.5 Flash, Google",
+   "model_creator": {
+    "id": "faddc6d9-2c14-445f-9b28-56726f59c793",
+    "name": "Google"
+   },
+   "aa_wer_index": 0.051
+  },
+  {
+   "id": "8f16f54e-400b-42c1-9f76-6492377f41c7",
+   "name": "Speechmatics Enhanced",
+   "model_creator": {
+    "id": "33abe1aa-c54f-445e-adf6-0f7a470ef068",
+    "name": "Speechmatics"
+   },
+   "aa_wer_index": 0.041
+  },
+  {
+   "id": "26403f98-fe1f-43ab-b1cd-0200269f0d96",
+   "name": "Raon Speech",
+   "model_creator": {
+    "id": "bf5e5871-bb86-4c30-8485-681169debc31",
+    "name": "Krafton"
+   },
+   "aa_wer_index": 0.06
+  },
+  {
+   "id": "88ba5688-920d-411d-a341-5f21d27ead16",
+   "name": "Solaria-1, Gladia",
+   "model_creator": {
+    "id": "549aa512-cfd7-461c-ac15-5a0545ba4d60",
+    "name": "Gladia"
+   },
+   "aa_wer_index": 0.041
+  },
+  {
+   "id": "73a2fa0c-efbb-4f01-a0fe-c76c686bc48b",
+   "name": "WhisperX",
+   "model_creator": {
+    "id": "e67e56e3-15cd-43db-b679-da4660a69f41",
+    "name": "OpenAI"
+   },
+   "aa_wer_index": null
+  },
+  {
+   "id": "a85d608d-5bd5-47aa-a363-cf10161d6733",
+   "name": "Smallest AI Pulse Pro",
+   "model_creator": {
+    "id": "000cfce6-a1fa-478d-a83c-16a4928d91cf",
+    "name": "Smallest.ai"
+   },
+   "aa_wer_index": 0.034
+  },
+  {
+   "id": "48022903-152e-47ef-97be-e9c5caf99c51",
+   "name": "Gemini 2.5 Lite, Google",
+   "model_creator": {
+    "id": "faddc6d9-2c14-445f-9b28-56726f59c793",
+    "name": "Google"
+   },
+   "aa_wer_index": 0.052
+  }
+ ]
+}

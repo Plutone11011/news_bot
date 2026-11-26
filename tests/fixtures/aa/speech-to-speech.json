@@ -1,0 +1,101 @@
+{
+ "tier": "free",
+ "data": [
+  {
+   "id": "3e50297e-753b-482b-b9c3-a982d88e5548",
+   "name": "Nova 2.0 Sonic",
+   "slug": "nova-sonic-2-0",
+   "model_creator": {
+    "id": "bb5a4e55-7969-4ab4-8702-3b9fd6547dc2",
+    "name": "Amazon"
+   },
+   "bba_score": 0.88,
+   "fdb_score": null,
+   "tau_voice_score": null
+  },
+  {
+   "id": "ba10c26d-50da-4899-86bd-c3c18bee4841",
+   "name": "Phonic 1 (High)",
+   "slug": "phonic-1-high",
+   "model_creator": {
+    "id": "24e8c9d3-814b-4796-981d-2dc237ffe73d",
+    "name": "Phonic"
+   },
+   "bba_score": 0.99,
+   "fdb_score": null,
+   "tau_voice_score": 0.86
+  },
+  {
+   "id": "38a1cac4-afbe-4854-a2ba-3529ee58ad45",
+   "name": "Gemini 3.8 Live",
+   "slug": "walkie-talkie",
+   "model_creator": {
+    "id": "faddc6d9-2c14-445f-9b28-56726f59c793",
+    "name": "Google"
+   },
+   "bba_score": 0.92,
+   "fdb_score": 0.96,
+   "tau_voice_score": 0.36
+  },
+  {
+   "id": "b5e9b179-8846-40f6-b0f3-d09097f9a96a",
+   "name": "Qwen Audio 3.0 Realtime Flash",
+   "slug": "qwen-audio-3-0-realtime-flash",
+   "model_creator": {
+    "id": "d874d370-74d3-4fa0-ba00-5272f92f946b",
+    "name": "Alibaba"
+   },
+   "bba_score": 0.96,
+   "fdb_score": 0.97,
+   "tau_voice_score": 0.28
+  },
+  {
+   "id": "7a4916ce-2869-4c69-aaa2-ade89eac494f",
+   "name": "GPT-Realtime-2.1 High",
+   "slug": "gpt-realtime-2-1-high",
+   "model_creator": {
+    "id": "e67e56e3-15cd-43db-b679-da4660a69f41",
+    "name": "OpenAI"
+   },
+   "bba_score": 0.96,
+   "fdb_score": 0.96,
+   "tau_voice_score": 0.36
+  },
+  {
+   "id": "121a6c7b-e1a8-43a0-9d30-87e256bca373",
+   "name": "GPT-Realtime-2.1 Mini Minimal",
+   "slug": "gpt-realtime-2-1-mini-minimal",
+   "model_creator": {
+    "id": "e67e56e3-15cd-43db-b679-da4660a69f41",
+    "name": "OpenAI"
+   },
+   "bba_score": 0.63,
+   "fdb_score": 0.92,
+   "tau_voice_score": 0.24
+  },
+  {
+   "id": "f4d17d8a-0223-478c-beec-8b2c7ff0ac1c",
+   "name": "GPT-Realtime-2.1 Mini High",
+   "slug": "gpt-realtime-2-1-mini-high",
+   "model_creator": {
+    "id": "e67e56e3-15cd-43db-b679-da4660a69f41",
+    "name": "OpenAI"
+   },
+   "bba_score": 0.75,
+   "fdb_score": 0.92,
+   "tau_voice_score": 0.29
+  },
+  {
+   "id": "64c3fb9e-dd65-428a-a397-591134557e27",
+   "name": "Gemini 3.8 Live Extended Thinking (High)",
+   "slug": "bright-chatter-high",
+   "model_creator": {
+    "id": "faddc6d9-2c14-445f-9b28-56726f59c793",
+    "name": "Google"
+   },
+   "bba_score": null,
+   "fdb_score": null,
+   "tau_voice_score": 0.65
+  }
+ ]
+}

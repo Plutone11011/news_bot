@@ -1,24 +1,19 @@
 name = "news-bot"
 main = "src/news_bot/entry/cf_worker.py"
 compatibility_date = "2025-01-01"
-compatibility_flags = ["python_workers_async", "browsers"]
-usage_model = "bundled"
+compatibility_flags = ["python_workers"]
 
 [vars]
 ENVIRONMENT = "production"
-FIRST_RUN_BEHAVIOR = "seed_all"
-FETCH_SINCE_DAYS = "1"
-MAX_IMAGES_PER_ITEM = "3"
+ENABLED_SOURCES = "artificial_analysis"
+AA_TOP_N = "5"
 KV_BINDING = "NEWS_BOT_KV"
-BROWSER_BINDING = "BROWSER"
-
-[[browser]]
-binding = "BROWSER"
 
 [[kv_namespaces]]
 binding = "NEWS_BOT_KV"
 id = "<run: wrangler kv namespace create NEWS_BOT_KV, then paste production ID here>"
 preview_id = "<run: wrangler kv namespace create NEWS_BOT_KV --preview, then paste preview ID here>"
 
+# Daily digest at 06:00 UTC (07:00 / 08:00 Europe/Rome).
 [triggers]
-crons = ["0 7,13,19 * * *"]
+crons = ["0 6 * * *"]

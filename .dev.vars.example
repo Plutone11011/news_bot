@@ -1,13 +1,14 @@
-# Copy this to .dev.vars (gitignored) and fill in real values for local `wrangler dev`.
-# Also set these in production via `wrangler secret put VARNAME` one by one.
+# Copy this to .dev.vars (wrangler dev) or .env (CLI) — both gitignored.
+# In production set secrets one by one: `wrangler secret put VARNAME`.
 
 TELEGRAM_BOT_TOKEN=1234567890:ABCdefHIJklmNOPqrsTUVwxyz1234567890
 TELEGRAM_CHAT_ID=123456789
 RUN_SECRET=please-change-this-to-a-long-random-string
+ARTIFICIAL_ANALYSIS_KEY=aa_xxxxxxxxxxxxxxxxxxxxxxxx
 
 # Optional overrides (values below match wrangler.toml defaults):
-FIRST_RUN_BEHAVIOR=seed_all
-FETCH_SINCE_DAYS=1
-MAX_IMAGES_PER_ITEM=3
+ENABLED_SOURCES=artificial_analysis
+AA_TOP_N=5
 KV_BINDING=NEWS_BOT_KV
-BROWSER_BINDING=BROWSER
+# CLI only: where the local JSON store lives (default ./data/kv.json)
+# KV_LOCAL_PATH=data/kv.json

@@ -1,0 +1,85 @@
+{
+ "tier": "free",
+ "data": [
+  {
+   "id": "4f44eaaf-6eab-4bf6-961c-6a020dd13afb",
+   "name": "ACE Music v1",
+   "model_creator": {
+    "id": "683f71f4-9ce6-462b-8ad7-df5659221956",
+    "name": "ACE Studio"
+   },
+   "elo": 1161,
+   "ci_95": 19
+  },
+  {
+   "id": "2dd04f45-0137-49c1-b72a-93dd883f0f9c",
+   "name": "Suno v6",
+   "model_creator": {
+    "id": "30bf1911-2cd9-4bce-a179-009b174196fc",
+    "name": "Suno"
+   },
+   "elo": 1145,
+   "ci_95": 17
+  },
+  {
+   "id": "ae3d2d82-b1bd-4a0d-aea0-bd6fa35edf9c",
+   "name": "Suno v6-mini",
+   "model_creator": {
+    "id": "30bf1911-2cd9-4bce-a179-009b174196fc",
+    "name": "Suno"
+   },
+   "elo": 1138,
+   "ci_95": 17
+  },
+  {
+   "id": "d4c9256e-4c47-46a8-ae2f-7f4b9f1ec8c5",
+   "name": "Mureka V9.5",
+   "model_creator": {
+    "id": "129097a7-4b31-4f07-9482-91fb1814f1d0",
+    "name": "Mureka"
+   },
+   "elo": 1108,
+   "ci_95": 17
+  },
+  {
+   "id": "8711f3fb-1d38-4251-809b-64db58e944b4",
+   "name": "Migu Music v1.0",
+   "model_creator": {
+    "id": "05b80881-f51f-406f-ad56-70a95e6b82f3",
+    "name": "Migu"
+   },
+   "elo": 1092,
+   "ci_95": 20
+  },
+  {
+   "id": "9f962b4f-4f2c-402e-a1b9-48c274cf6d8d",
+   "name": "Mureka V9",
+   "model_creator": {
+    "id": "129097a7-4b31-4f07-9482-91fb1814f1d0",
+    "name": "Mureka"
+   },
+   "elo": 1061,
+   "ci_95": 17
+  },
+  {
+   "id": "0fc68799-de19-4991-a482-315ab880803f",
+   "name": "Lyria 3.5",
+   "model_creator": {
+    "id": "faddc6d9-2c14-445f-9b28-56726f59c793",
+    "name": "Google"
+   },
+   "elo": 1053,
+   "ci_95": 17
+  },
+  {
+   "id": "82bc3b6a-ff83-416d-b32f-7bd6824ff376",
+   "name": "Lyria 3 Pro",
+   "model_creator": {
+    "id": "faddc6d9-2c14-445f-9b28-56726f59c793",
+    "name": "Google"
+   },
+   "elo": 1050,
+   "ci_95": 16
+  }
+ ]
+}
