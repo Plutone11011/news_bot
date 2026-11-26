@@ -1,6 +1,7 @@
 """Pure ranking / diffing logic. No I/O."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -70,6 +71,16 @@ def item_creator(it: Item) -> str | None:
     return None
 
 
+_VARIANT_SUFFIX = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def variant_key(it: Item) -> tuple[str, str]:
+    """(creator, base name) with the trailing "(Max, …)" variant tag removed.
+    Slugs are unique per variant in the API, so they can't be used for this."""
+    base = _VARIANT_SUFFIX.sub("", item_label(it)).strip().lower()
+    return ((item_creator(it) or "").lower(), base)
+
+
 def _name_of(v: Any) -> str | None:
     if isinstance(v, dict):
         v = v.get("name")
@@ -89,6 +100,15 @@ def rank(items: list[Item], board: Board) -> list[Entry]:
             continue
         scored.append((v, it))
     scored.sort(key=lambda p: p[0], reverse=board.higher_is_better)
+    if board.best_variant_only:
+        seen: set[tuple[str, str]] = set()
+        best: list[tuple[float, Item]] = []
+        for v, it in scored:
+            key = variant_key(it)
+            if key not in seen:
+                seen.add(key)
+                best.append((v, it))
+        scored = best
     return [
         Entry(rank=i, id=item_id(it), name=item_label(it), creator=item_creator(it),
               value=v, item=it)

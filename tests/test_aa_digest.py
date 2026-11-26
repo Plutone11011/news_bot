@@ -24,6 +24,24 @@ def test_rank_desc_drops_nulls_and_is_stable():
     assert r[0].creator == "C"
 
 
+def test_best_variant_only_keeps_top_scoring_variant():
+    from dataclasses import replace
+
+    b = replace(BOARD, best_variant_only=True)
+    items = [
+        {"id": "1", "name": "GPT-6 Astra (Xhigh)", "model_creator": {"name": "OpenAI"}, "score": 55},
+        {"id": "2", "name": "GPT-6 Astra (Max)", "model_creator": {"name": "OpenAI"}, "score": 57},
+        {"id": "3", "name": "GPT-6.1 Sol (High)", "model_creator": {"name": "OpenAI"}, "score": 50},
+        {"id": "4", "name": "Claude Fable 5.2 (Max, Default Fallback)", "model_creator": {"name": "Anthropic"}, "score": 60},
+        {"id": "5", "name": "Claude Fable 5.2 (Medium, Default Fallback)", "model_creator": {"name": "Anthropic"}, "score": 56},
+        {"id": "6", "name": "Plain Model", "model_creator": {"name": "X"}, "score": 1},
+    ]
+    r = rank(items, b)
+    assert [e.id for e in r] == ["4", "2", "3", "6"]
+    assert [e.rank for e in r] == [1, 2, 3, 4]
+    assert len(rank(items, BOARD)) == 6  # unaffected when the flag is off
+
+
 def test_rank_ascending():
     r = rank([_it("a", 0.2), _it("b", 0.05)], LOW)
     assert [e.id for e in r] == ["b", "a"]

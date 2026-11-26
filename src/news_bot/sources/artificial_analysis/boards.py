@@ -163,6 +163,9 @@ class Board:
     filter: Callable[[Item], bool] | None = None
     style: str = "list"  # "list" = top-N with arrows, "leader" = one-line #1
     requires_pro: bool = False
+    # Keep only the best-scoring variant of each model, e.g. one of
+    # "GPT-6 Astra (Max)" / "GPT-6 Astra (Xhigh)".
+    best_variant_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -205,7 +208,8 @@ def _elo(bid: str, title: str, group: str) -> Board:
 BOARDS: tuple[Board, ...] = (
     # --- LLMs ---------------------------------------------------------
     Board("llm-intelligence", "Intelligence Index", "llm", "llm",
-          evaluation("artificial_analysis_intelligence_index"), details=llm_details),
+          evaluation("artificial_analysis_intelligence_index"), details=llm_details,
+          best_variant_only=True),
     *(
         Board(f"llm-{key}", label, "llm", "llm",
               evaluation(f"artificial_analysis_{key}_index"), style="leader")
@@ -220,7 +224,8 @@ BOARDS: tuple[Board, ...] = (
     *(
         Board(f"open-{key}", label, "open", "llm",
               evaluation("artificial_analysis_intelligence_index"),
-              filter=size_filter(lo, hi), details=llm_details, requires_pro=True)
+              filter=size_filter(lo, hi), details=llm_details, requires_pro=True,
+              best_variant_only=True)
         for key, label, lo, hi in _SIZES
     ),
     # --- Media --------------------------------------------------------
