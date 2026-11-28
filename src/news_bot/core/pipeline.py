@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING, Callable
 
-from news_bot.core.source import Source, SourceContext, local_now
+from news_bot.core.source import Post, Source, SourceContext, local_now
 
 if TYPE_CHECKING:
     from news_bot.bot.telegram import TelegramClient
@@ -33,6 +33,28 @@ def state_key(source_id: str) -> str:
 
 def last_sent_key(source_id: str) -> str:
     return f"src:{source_id}:last_sent_date"
+
+
+async def send_posts(
+    cfg: "Config",
+    source_id: str,
+    posts: list[Post],
+    store: "KVStore",
+    telegram: "TelegramClient",
+) -> tuple[int, str | None]:
+    """Send posts in order, skipping dedup keys already delivered. Stops at the
+    first failure and returns ``(sent, error description or None)``."""
+    sent = 0
+    for post in posts:
+        if post.dedup_key and await store.has_seen(source_id, post.dedup_key):
+            continue
+        resp = await telegram.send_message(cfg.telegram_chat_id, post.html)
+        if not resp.ok:
+            return sent, resp.description or "unknown error"
+        sent += 1
+        if post.dedup_key:
+            await store.mark_seen(source_id, [post.dedup_key])
+    return sent, None
 
 
 async def run_sources(
@@ -82,20 +104,11 @@ async def run_sources(
                     printer(f"----- {sid} post {i}/{len(result.posts)} -----\n{post.html}\n")
                 continue
 
-            delivered_all = True
-            for post in result.posts:
-                if post.dedup_key and await store.has_seen(sid, post.dedup_key):
-                    continue
-                resp = await telegram.send_message(cfg.telegram_chat_id, post.html)
-                if not resp.ok:
-                    delivered_all = False
-                    summary.errors.append(f"{sid}: telegram error: {resp.description}")
-                    break
-                summary.posts_sent += 1
-                if post.dedup_key:
-                    await store.mark_seen(sid, [post.dedup_key])
-
-            if delivered_all:
+            sent, error = await send_posts(cfg, sid, result.posts, store, telegram)
+            summary.posts_sent += sent
+            if error:
+                summary.errors.append(f"{sid}: telegram error: {error}")
+            else:
                 if result.new_state is not None:
                     await store.put_json(state_key(sid), result.new_state)
                 if source.min_interval_days > 0:

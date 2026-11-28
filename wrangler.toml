@@ -6,9 +6,12 @@ compatibility_flags = ["python_workers"]
 
 [vars]
 ENVIRONMENT = "production"
-ENABLED_SOURCES = "artificial_analysis"
+ENABLED_SOURCES = "artificial_analysis,newsletter_dds"
 AA_TOP_N = "5"
 AA_EVERY_DAYS = "5"
+OPENROUTER_MODEL = "openrouter/free"
+DDS_SENDER = "avi@dailydoseofds.com"
+DDS_SEND_HOUR = "9"
 KV_BINDING = "NEWS_BOT_KV"
 
 [[kv_namespaces]]
@@ -16,10 +19,12 @@ binding = "NEWS_BOT_KV"
 id = "afd95c7ee694417d9df79d1820170fff"
 preview_id = "4ac24700d2934748a52967d10150094b"
 
-# Ticks daily at 06:00 UTC (07:00 / 08:00 Europe/Rome). Each source decides
-# whether it's due (AA: every AA_EVERY_DAYS days); non-due ticks are one KV read.
+# Ticks every 10 min from 06:00 to 08:50 UTC. Each source decides whether it's
+# due: AA delivers on the first tick every AA_EVERY_DAYS days (later ticks are one
+# KV read); newsletter_dds advances its jobs one phase per tick (10ms CPU budget)
+# and delivers once it's DDS_SEND_HOUR in Europe/Rome (07:00 UTC summer, 08:00 winter).
 [triggers]
-crons = ["0 6 * * *"]
+crons = ["*/10 6-8 * * *"]
 
 [observability]
 enabled = false
