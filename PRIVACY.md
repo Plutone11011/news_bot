@@ -1,0 +1,1 @@
+This app is used only by its owner. It reads emails from one newsletter sender to make summaries. Message content is sent to OpenRouter for summarizing and to Telegram, and is not shared otherwise
