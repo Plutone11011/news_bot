@@ -7,8 +7,11 @@ from dataclasses import dataclass
 SYSTEM = """You summarize one section of the "Daily Dose of Data Science" newsletter \
 for a busy ML engineer who reads it on Telegram.
 
-If the section is promotional (a sale, discount, course or membership pitch, sponsor, \
-testimonials), reply with exactly: SKIP
+Reply with exactly SKIP only if the whole section is an advertisement with no \
+technical content (a sale, discount, membership offer, sponsor slot or testimonials). \
+Technical sections often also plug the authors' courses, link to "go deeper" material \
+or list course chapters: never SKIP those. Summarize the technical content and ignore \
+the plugs.
 
 Otherwise reply in exactly this format and nothing else:
 TITLE: <concise title, at most 10 words>
