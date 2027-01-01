@@ -5,8 +5,6 @@ import re
 
 from news_bot.bot.html import esc
 
-NEWSLETTER_NAME = "Daily Dose of DS"
-
 _RE_BOLD = re.compile(r"\*\*(.+?)\*\*")
 _RE_CODE = re.compile(r"`([^`]+)`")
 
@@ -18,9 +16,9 @@ def inline_md(text: str) -> str:
     return _RE_BOLD.sub(r"<b>\1</b>", s)
 
 
-def _footer(date: str, url: str | None) -> str:
-    name = f'<a href="{esc(url)}">{NEWSLETTER_NAME}</a>' if url else NEWSLETTER_NAME
-    return f"📬 {name}" + (f" · {esc(date)}" if date else "")
+def _footer(name: str, date: str, url: str | None) -> str:
+    label = f'<a href="{esc(url)}">{esc(name)}</a>' if url else esc(name)
+    return f"📬 {label}" + (f" · {esc(date)}" if date else "")
 
 
 def _head(title: str, kicker: str) -> list[str]:
@@ -32,16 +30,17 @@ def _head(title: str, kicker: str) -> list[str]:
     return lines
 
 
-def render_section(title: str, bullets: list[str], *, kicker: str = "", date: str = "",
+def render_section(title: str, bullets: list[str], *, name: str, kicker: str = "", date: str = "",
                    url: str | None = None) -> str:
     lines = _head(title, kicker) + [""]
     lines += [f"• {inline_md(b)}" for b in bullets]
-    lines += ["", _footer(date, url)]
+    lines += ["", _footer(name, date, url)]
     return "\n".join(lines)
 
 
-def render_failed(title: str, *, kicker: str = "", date: str = "", url: str | None = None) -> str:
+def render_failed(title: str, *, name: str, kicker: str = "", date: str = "",
+                  url: str | None = None) -> str:
     lines = _head(title, kicker)
     lines += ["", "⚠️ Summary unavailable: the free model failed on this section.",
-              "", _footer(date, url)]
+              "", _footer(name, date, url)]
     return "\n".join(lines)

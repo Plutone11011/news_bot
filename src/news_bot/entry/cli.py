@@ -35,8 +35,10 @@ def _build_arg_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("gmail-auth", help="One-time Google consent; prints GMAIL_REFRESH_TOKEN.")
 
-    p_nl = sub.add_parser("newsletter", help="Summarize one Daily Dose of DS email now "
+    p_nl = sub.add_parser("newsletter", help="Summarize one newsletter email now "
                                              "(all phases at once, no time gate).")
+    p_nl.add_argument("--source", choices=("newsletter_dds", "newsletter_tldr"),
+                      default="newsletter_dds", help="Which newsletter (default: newsletter_dds).")
     which = p_nl.add_mutually_exclusive_group(required=True)
     which.add_argument("--id", help="Gmail message id (from the mail URL or --list).")
     which.add_argument("--latest", action="store_true", help="Newest email from the sender.")
@@ -44,7 +46,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     which.add_argument("--list", action="store_true",
                        help="List recent email ids from the sender and exit.")
     p_nl.add_argument("--dump", action="store_true",
-                      help="Save the raw HTML to data/newsletter_raw/<id>.html and exit.")
+                      help="Save the raw HTML to data/newsletter_raw/ (TLDR: data/tldr_raw/) and exit.")
     p_nl.add_argument("--no-llm", action="store_true",
                       help="Only print the split sections (free, offline with --file).")
     p_nl.add_argument("--dry-run", action="store_true",
@@ -175,9 +177,9 @@ async def _cmd_gmail_auth(cfg: Config) -> int:
 async def _cmd_newsletter(cfg: Config, args: argparse.Namespace) -> int:
     from news_bot.core.pipeline import send_posts
     from news_bot.core.source import SourceContext, local_now
-    from news_bot.sources.newsletter import MAX_SECTION_ATTEMPTS, DailyDoseSource, new_job
+    from news_bot.sources.newsletter import MAX_SECTION_ATTEMPTS, NEWSLETTERS, new_job
 
-    src = DailyDoseSource.from_config(cfg)
+    src = NEWSLETTERS[args.source].from_config(cfg)
     # Reasoning models on the free router can take a while per section.
     http = await HttpClient.from_local_env(timeout_s=300)
     try:
@@ -185,7 +187,7 @@ async def _cmd_newsletter(cfg: Config, args: argparse.Namespace) -> int:
             gmail = src.gmail(http)
             for msg_id in await gmail.list_ids(f"from:{src.sender}", max_results=10):
                 msg = await gmail.get_message(msg_id)
-                print(f"{msg_id}  {msg.date}  {msg.subject}")
+                print(f"{msg_id}  {msg.date}  {msg.from_name}  {msg.subject}")
             return 0
 
         if args.file:
@@ -209,7 +211,8 @@ async def _cmd_newsletter(cfg: Config, args: argparse.Namespace) -> int:
             await src.advance(ctx, job)
             print(f"{job['id']}  {job['date']}  {job['subject']}")
         if args.dump:
-            out = Path("data/newsletter_raw") / f"{job['id']}.html"
+            folder = "tldr_raw" if src.source_id == "newsletter_tldr" else "newsletter_raw"
+            out = Path("data") / folder / f"{job['id']}.html"
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(job["html"], encoding="utf-8")
             print(f"saved {out}")

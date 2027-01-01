@@ -20,6 +20,8 @@ class Config:
     gmail_refresh_token: str | None = None
     dds_sender: str = "avi@dailydoseofds.com"
     dds_send_hour: int = 9  # local hour (cfg.timezone) from which summaries go out
+    tldr_sender: str = "dan@tldrnewsletter.com"
+    tldr_send_hour: int = 2  # local hour from which yesterday's issues are processed
     kv_binding: str = "NEWS_BOT_KV"
     kv_local_path: str | None = None
     environment: str = "production"
@@ -82,6 +84,8 @@ def load_config(env: object | None = None) -> Config:
         gmail_refresh_token=_env_get(env, "GMAIL_REFRESH_TOKEN", None) or None,
         dds_sender=_env_get(env, "DDS_SENDER", "avi@dailydoseofds.com") or "avi@dailydoseofds.com",
         dds_send_hour=_as_int(env, "DDS_SEND_HOUR", 9),
+        tldr_sender=_env_get(env, "TLDR_SENDER", "dan@tldrnewsletter.com") or "dan@tldrnewsletter.com",
+        tldr_send_hour=_as_int(env, "TLDR_SEND_HOUR", 2),
         kv_binding=_env_get(env, "KV_BINDING", "NEWS_BOT_KV") or "NEWS_BOT_KV",
         kv_local_path=_env_get(env, "KV_LOCAL_PATH", None),
         environment=_env_get(env, "ENVIRONMENT", "production") or "production",

@@ -23,6 +23,7 @@ log = logging.getLogger(__name__)
 
 class ArtificialAnalysisSource(Source):
     source_id = "artificial_analysis"
+    start_hour = 6  # no digest from the night ticks used by newsletter_tldr
 
     def __init__(self, api_key: str, top_n: int = 5, every_days: int = 5) -> None:
         self.api_key = api_key

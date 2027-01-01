@@ -12,12 +12,14 @@ GMAIL_CLIENT_SECRET=GOCSPX-xxxxxxxxxxxxxxxxxxxx
 GMAIL_REFRESH_TOKEN=1//xxxxxxxxxxxxxxxxxxxx
 
 # Optional overrides (values below match wrangler.toml defaults):
-ENABLED_SOURCES=artificial_analysis,newsletter_dds
+ENABLED_SOURCES=artificial_analysis,newsletter_dds,newsletter_tldr
 AA_TOP_N=5
 AA_EVERY_DAYS=5
 OPENROUTER_MODEL=openrouter/free
 DDS_SENDER=avi@dailydoseofds.com
 DDS_SEND_HOUR=9
+TLDR_SENDER=dan@tldrnewsletter.com
+TLDR_SEND_HOUR=2
 KV_BINDING=NEWS_BOT_KV
 # CLI only: where the local JSON store lives (default ./data/kv.json)
 # KV_LOCAL_PATH=data/kv.json

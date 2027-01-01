@@ -76,6 +76,7 @@ async def run_sources(
     * Sources with ``min_interval_days`` are skipped until that many days have
       passed since their last successful delivery (unless ``force``). A failed
       delivery doesn't count, so the next cron tick retries.
+    * Sources are skipped before their ``start_hour`` (unless ``force``).
     * ``dry_run`` prints posts and touches neither Telegram nor the store.
     """
     summary = RunSummary()
@@ -85,6 +86,10 @@ async def run_sources(
     for source in sources:
         sid = source.source_id
         try:
+            if ctx.now.hour < source.start_hour and not force and not dry_run:
+                summary.skipped.append(f"{sid}: starts at {source.start_hour:02d}:00 local time")
+                continue
+
             if source.min_interval_days > 0 and not force and not dry_run:
                 last = await store.get(last_sent_key(sid))
                 if last:

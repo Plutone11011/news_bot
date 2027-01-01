@@ -54,6 +54,9 @@ class Source(ABC):
     # Digest-style sources: minimum days between deliveries (1 = once a day,
     # 0 = every run). The cron can tick daily; the pipeline enforces the spacing.
     min_interval_days: int = 0
+    # Earliest local hour at which the source runs. The cron also ticks at night for
+    # newsletter_tldr, and the other sources must sit those ticks out.
+    start_hour: int = 0
 
     @abstractmethod
     async def run(self, ctx: SourceContext, prev_state: dict[str, Any] | None) -> SourceResult:

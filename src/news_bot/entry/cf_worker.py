@@ -25,15 +25,15 @@ async def _do_run(env: Any, *, force: bool = False) -> RunSummary:
     return summary
 
 
-async def _newsletter_step(env: Any, msg_id: str) -> dict[str, Any]:
+async def _newsletter_step(env: Any, source_id: str, msg_id: str) -> dict[str, Any]:
     from news_bot.core.source import SourceContext, local_now
-    from news_bot.sources.newsletter import DailyDoseSource
+    from news_bot.sources.newsletter import NEWSLETTERS
 
     cfg = load_config(env)
     http = HttpClient.from_workers_fetch(env)
     store = KVStore.from_workers(env, cfg.kv_binding)
     ctx = SourceContext(cfg=cfg, http=http, store=store, now=local_now(cfg.timezone))
-    return await DailyDoseSource.from_config(cfg).step(ctx, msg_id, TelegramClient(cfg, http))
+    return await NEWSLETTERS[source_id].from_config(cfg).step(ctx, msg_id, TelegramClient(cfg, http))
 
 
 def _respond(body: Any, status: int = 200) -> Any:
@@ -82,14 +82,19 @@ async def on_fetch(request: Any, env: Any, ctx: Any) -> Any:
     if url.pathname == "/newsletter":
         # Test one specific email: each call advances it one phase (fetch → split →
         # summarize → deliver) so every request stays inside the CPU budget.
-        # Repeat until "phase" is "delivered".
+        # Repeat until "phase" is "delivered". &source= picks the newsletter.
+        from news_bot.sources.newsletter import NEWSLETTERS
+
         if not _authorized(cfg, url):
             return _respond("forbidden", 403)
         msg_id = url.searchParams.get("id")
         if not msg_id:
             return _respond("missing ?id=<gmail message id>", 400)
+        source_id = str(url.searchParams.get("source") or "newsletter_dds")
+        if source_id not in NEWSLETTERS:
+            return _respond(f"unknown source {source_id}", 400)
         try:
-            return _respond(await _newsletter_step(env, str(msg_id)))
+            return _respond(await _newsletter_step(env, source_id, str(msg_id)))
         except Exception as exc:  # noqa: BLE001
             return _respond({"id": str(msg_id), "error": repr(exc)}, 500)
 

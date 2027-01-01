@@ -27,6 +27,7 @@ class GmailMessage:
     subject: str
     date: str  # YYYY-MM-DD (UTC)
     html: str
+    from_name: str = ""  # display name of the From header
 
     @property
     def url(self) -> str:
@@ -80,6 +81,7 @@ class GmailClient:
             subject=headers.get("subject", ""),
             date=datetime.fromtimestamp(ts, timezone.utc).date().isoformat() if ts else "",
             html=body,
+            from_name=headers.get("from", "").partition("<")[0].strip(' "'),
         )
 
 

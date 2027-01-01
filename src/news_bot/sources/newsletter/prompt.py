@@ -1,10 +1,10 @@
-"""Per-section summary prompt and a lenient parser for free-model output."""
+"""Per-section summary prompts and a lenient parser for free-model output."""
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-SYSTEM = """You summarize one section of the "Daily Dose of Data Science" newsletter \
+DDS_SYSTEM = """You summarize one section of the "Daily Dose of Data Science" newsletter \
 for a busy ML engineer who reads it on Telegram.
 
 Reply with exactly SKIP only if the whole section is an advertisement with no \
@@ -25,6 +25,19 @@ named tools, APIs or parameters.
 - Do not mention the newsletter, its authors, images or links. No intro, no conclusion.
 - Use `backticks` for code identifiers and **bold** sparingly for key terms."""
 
+TLDR_SYSTEM = """You summarize one section of the "TLDR" tech newsletter for a busy ML \
+engineer who reads it on Telegram. A section is a list of news stories; each story starts \
+with a "### " line holding its headline.
+
+Reply with exactly one bullet per story, in the original order, and nothing else:
+- **<short story name>**: <what happened and why it matters>
+
+Rules:
+- One or two sentences per bullet, keeping the concrete facts: names, numbers, results.
+- Use only what the text says. Never merge stories, and leave none out except adverts.
+- Drop "(N minute read)" labels. No title, no intro, no conclusion, no links.
+- Use `backticks` for code identifiers."""
+
 _RE_THINK = re.compile(r"<think>.*?</think>", re.I | re.S)
 _RE_TITLE = re.compile(r"^[*#\s]*title\s*[:\-]\s*(.+?)[*\s]*$", re.I)
 _RE_BULLET = re.compile(r"^\s*(?:[-*•‣–]|\d+[.)])\s+(.+)$")
@@ -36,9 +49,9 @@ class Summary:
     bullets: list[str]
 
 
-def build_messages(kicker: str, title: str, text: str) -> list[dict[str, str]]:
+def build_messages(system: str, kicker: str, title: str, text: str) -> list[dict[str, str]]:
     user = f"Section label: {kicker or '-'}\nSection title: {title}\n\nSection text:\n{text}"
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def parse_summary(raw: str, fallback_title: str = "") -> Summary | None:

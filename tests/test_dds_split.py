@@ -110,7 +110,7 @@ def test_parse_summary_skip_and_fallback_title():
 
 
 def test_render_escapes_and_formats():
-    html = render_section("A <b> title", ["Use `x<y` and **bold** & more"], kicker="DEEP LEARNING",
+    html = render_section("A <b> title", ["Use `x<y` and **bold** & more"], name="Daily Dose of DS", kicker="DEEP LEARNING",
                           date="2026-11-27", url="https://mail.google.com/mail/u/0/#all/abc")
     assert html.splitlines() == [
         "<b>A &lt;b&gt; title</b>",

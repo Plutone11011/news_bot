@@ -114,13 +114,13 @@ def split_sections(html: str) -> list[Section]:
     if not heads:
         if not body:
             return []
-        return [Section(kicker="", title=body[0], text=_clip("\n".join(body[1:])))]
+        return [Section(kicker="", title=body[0], text=clip("\n".join(body[1:])))]
 
     out: list[Section] = []
     for n, i in enumerate(heads):
         stop = heads[n + 1] if n + 1 < len(heads) else len(body)
         out.append(Section(kicker=body[i], title=body[i + 1],
-                           text=_clip("\n".join(body[i + 2:stop]))))
+                           text=clip("\n".join(body[i + 2:stop]))))
     return out
 
 
@@ -144,5 +144,5 @@ def content_sections(html: str) -> tuple[list[Section], list[tuple[Section, str]
     return kept, skipped
 
 
-def _clip(text: str) -> str:
+def clip(text: str) -> str:
     return text if len(text) <= MAX_SECTION_CHARS else text[:MAX_SECTION_CHARS] + "\n[…]"

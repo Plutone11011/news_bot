@@ -9,7 +9,7 @@ from news_bot.bot.telegram import TelegramClient
 from news_bot.config import Config
 from news_bot.core.pipeline import run_sources, state_key
 from news_bot.core.source import SourceContext
-from news_bot.sources.newsletter import DailyDoseSource, job_key
+from news_bot.sources.newsletter import DailyDoseSource
 from news_bot.stores.kv_store import KVStore
 from news_bot.toolkits.http_client import HttpResponse
 from news_bot.toolkits.openrouter import OpenRouterClient
@@ -85,11 +85,11 @@ async def test_phases_advance_one_per_tick_and_deliver_at_nine(ncfg):
     http, store, src = NewsletterHttp(), KVStore.in_memory(), FastSource.from_config(ncfg)
 
     await _tick(ncfg, src, store, http, _at(7, 0))      # discover + fetch
-    job = await store.get_json(job_key("m1"))
+    job = await store.get_json(src.job_key("m1"))
     assert job["phase"] == "split" and job["date"] == "2026-11-27" and "html" in job
 
     await _tick(ncfg, src, store, http, _at(7, 10))     # split
-    job = await store.get_json(job_key("m1"))
+    job = await store.get_json(src.job_key("m1"))
     assert job["phase"] == "summarize" and "html" not in job
     assert [s["title"] for s in job["skipped"]] == [
         "2 days left before lifetime access price increases by 50%"]
@@ -97,7 +97,7 @@ async def test_phases_advance_one_per_tick_and_deliver_at_nine(ncfg):
 
     s = await _tick(ncfg, src, store, http, _at(7, 20))  # summarize, all 3 concurrently
     assert len(http.llm_calls) == 3 and s.posts_sent == 0
-    assert (await store.get_json(job_key("m1")))["phase"] == "ready"
+    assert (await store.get_json(src.job_key("m1")))["phase"] == "ready"
 
     s = await _tick(ncfg, src, store, http, _at(8, 50))  # still before 9:00 → hold
     assert s.posts_sent == 0 and not http.telegram
@@ -118,7 +118,7 @@ async def test_failed_section_retried_then_reported(ncfg):
     http.llm_fail_on = {"7 LLM generation parameters"}
     for minute in (0, 10, 20):
         await _tick(ncfg, src, store, http, _at(9, minute))
-    job = await store.get_json(job_key("m1"))
+    job = await store.get_json(src.job_key("m1"))
     assert job["phase"] == "summarize"  # one section still pending after its first failure
     assert http.llm_calls.count("7 LLM generation parameters") == 3  # 3 HTTP attempts
 
@@ -134,7 +134,7 @@ async def test_first_run_takes_only_newest_email(ncfg):
     http, store, src = NewsletterHttp(ids=("new", "old")), KVStore.in_memory(), FastSource.from_config(ncfg)
     await _tick(ncfg, src, store, http, _at(7))
     assert (await store.get_json(state_key("newsletter_dds")))["active"] == ["new"]
-    assert await store.get_json(job_key("old")) is None
+    assert await store.get_json(src.job_key("old")) is None
 
 
 async def test_failed_send_keeps_job_and_resends_only_missing(ncfg):
